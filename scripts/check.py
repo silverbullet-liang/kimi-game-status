@@ -222,7 +222,7 @@ def check_domain():
     else:
         st, val = "ok", f"剩余 {days} 天"
     det = f"{registrar or '注册商未知'} · 到期 {dt.strftime('%Y-%m-%d') if dt else exp}"
-    det += " · 已锁定转出" if locked else " · 未锁定转出"
+    det += " · 转出锁已开启" if locked else " · 转出锁未开启"
     return {"id": "domain", "name": "域名有效期", "status": st, "value": val, "detail": det,
             "meta": {"expires_at": exp, "days_left": days, "registrar": registrar, "locked": locked}}
 
@@ -325,7 +325,7 @@ h1{{font-size:22px;margin:0 0 6px;letter-spacing:-.01em}}
 .pill{{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}}
 .card.ok .pill{{color:var(--ok)}} .card.warn .pill{{color:var(--warn)}} .card.fail .pill{{color:var(--fail)}}
 .value{{font-size:24px;font-weight:650;margin:0 0 6px;letter-spacing:-.02em}}
-.detail{{margin:0;color:var(--muted);font-size:13px}}
+.detail{{margin:0;color:var(--muted);font-size:13px;text-wrap:pretty}}
 footer{{margin-top:28px;color:var(--muted);font-size:12px}}
 a{{color:inherit}}
 </style>
