@@ -26,14 +26,15 @@
 
 结果写入 `site/status.json` 并渲染 `site/index.html`，推到 `gh-pages` 分支由 GitHub Pages 托管。
 
-## 可选：自动续期
+## 自动续期（已启用）
 
-配置仓库 Secrets 后启用 `scripts/dnshe_guard.py`：
+仓库 Secrets 已配置 `DNSHE_API_KEY` / `DNSHE_API_SECRET`，每次巡检会：
 
-- `DNSHE_API_KEY`
-- `DNSHE_API_SECRET`
+1. 读取 `kimi-game-rank.de5.net` 在 DNSHE 的到期时间
+2. 剩余 ≤ 30 天时自动调用 DNSHE 的免费续期接口（续期一年）
+3. 把结果写进状态页的「域名有效期」卡片
 
-到期前 30 天自动调用 DNSHE 的免费续期接口，续期结果写进状态页。未配置时只做只读巡检。
+子域由 DNSHE 管理，到期日通常早于主域，所以卡片以**更早的那个**为准。
 
 ## 本地运行
 
@@ -48,4 +49,5 @@ python3 -m http.server -d site 8080
 
 - `de5.net` 已启用 DNSSEC（DS key tag 与 DNSKEY 配对通过），但 `kimi-game-rank` 这个子域是委派给 Cloudflare 的，子域的 DS 记录需要加在 DNSHE 的父区，而 DNSHE 的 DNS 记录类型不含 DS，因此子域这一段目前无法单独上 DNSSEC，只能靠多解析器比对发现异常。
 - 注册商转出锁已开启（`client transfer prohibited`）。
+- `de5.net` 主域 2028-11-29 到期；`kimi-game-rank` 子域 2027-11-17 到期，30 天内会自动续期。DNSHE 另有「好友助力解锁永久有效」，可在面板里自行申请。
 - 证书由 Let's Encrypt 签发、自动续期；页面只做独立核验，不参与签发流程。
