@@ -33,11 +33,15 @@ jobs:
         run: python3 scripts/check.py
 
       - name: 可选：DNSHE 续期与域名信息
-        if: ${{ secrets.DNSHE_API_KEY != '' && secrets.DNSHE_API_SECRET != '' }}
         env:
           DNSHE_API_KEY: ${{ secrets.DNSHE_API_KEY }}
           DNSHE_API_SECRET: ${{ secrets.DNSHE_API_SECRET }}
-        run: python3 scripts/dnshe_guard.py
+        run: |
+          if [ -z "$DNSHE_API_KEY" ] || [ -z "$DNSHE_API_SECRET" ]; then
+            echo "未配置 DNSHE 凭据，跳过自动续期（只做只读巡检）"
+            exit 0
+          fi
+          python3 scripts/dnshe_guard.py
 
       - name: 发布到 gh-pages
         run: |
