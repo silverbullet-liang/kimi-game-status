@@ -138,7 +138,7 @@ def check_dnssec():
     elif parent_signed and not sub_signed:
         st = "warn"
         val = "父域已签名，子域未签名"
-        det = "子域委派缺少 DS（当前 DNS 服务商不支持 DS 记录），这段解析只能靠多解析器比对发现异常"
+        det = "子域委派缺少 DS；这段解析只能靠多解析器比对发现异常（DNS 服务商不支持 DS 记录）"
     elif not parent_signed:
         st, val, det = "fail", "未启用", "父域没有可验证的 DS/DNSKEY 链，无法防御 DNS 劫持与污染"
     else:
@@ -222,7 +222,7 @@ def check_domain():
     else:
         st, val = "ok", f"剩余 {days} 天"
     det = f"{registrar or '注册商未知'} · 到期 {dt.strftime('%Y-%m-%d') if dt else exp}"
-    det += " · 转出锁已开启" if locked else " · 转出锁未开启"
+    det += "；转出锁已开启" if locked else "；转出锁未开启"
     return {"id": "domain", "name": "域名有效期", "status": st, "value": val, "detail": det,
             "meta": {"expires_at": exp, "days_left": days, "registrar": registrar, "locked": locked}}
 
@@ -286,11 +286,13 @@ def render_html(status):
     labels = {"ok": "正常", "warn": "注意", "fail": "异常"}
     cards = []
     for c in checks:
+        lines = [x for x in str(c.get("detail", "")).split("；") if x]
+        detail_html = "".join(f'<p class="detail">{x}</p>' for x in lines)
         cards.append(f"""
       <article class="card {c['status']}">
         <header><span class="dot"></span><h2>{c['name']}</h2><span class="pill">{labels.get(c['status'], '')}</span></header>
         <p class="value">{c['value']}</p>
-        <p class="detail">{c['detail']}</p>
+        {detail_html}
       </article>""")
     gen = status["generated_at"].replace("T", " ").replace("Z", " UTC")
     n_ok = sum(1 for c in status["checks"] if c["status"] == "ok")
@@ -325,7 +327,8 @@ h1{{font-size:22px;margin:0 0 6px;letter-spacing:-.01em}}
 .pill{{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}}
 .card.ok .pill{{color:var(--ok)}} .card.warn .pill{{color:var(--warn)}} .card.fail .pill{{color:var(--fail)}}
 .value{{font-size:24px;font-weight:650;margin:0 0 6px;letter-spacing:-.02em}}
-.detail{{margin:0;color:var(--muted);font-size:13px;text-wrap:pretty}}
+.detail{{margin:0;color:var(--muted);font-size:13px;line-height:1.6;text-wrap:balance}}
+.detail + .detail{{margin-top:2px}}
 footer{{margin-top:28px;color:var(--muted);font-size:12px}}
 a{{color:inherit}}
 </style>
