@@ -1,0 +1,50 @@
+name: security-status
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"   # 每 6 小时
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: security-status
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 巡检
+        env:
+          CHECK_HOST: kimi-game-rank.de5.net
+          CHECK_ZONE: de5.net
+          CHECK_OUT: site
+        run: python3 scripts/check.py
+
+      - name: 可选：DNSHE 续期与域名信息
+        if: ${{ secrets.DNSHE_API_KEY != '' && secrets.DNSHE_API_SECRET != '' }}
+        env:
+          DNSHE_API_KEY: ${{ secrets.DNSHE_API_KEY }}
+          DNSHE_API_SECRET: ${{ secrets.DNSHE_API_SECRET }}
+        run: python3 scripts/dnshe_guard.py
+
+      - name: 发布到 gh-pages
+        run: |
+          set -e
+          cd site
+          git init -q
+          git add -A
+          git -c user.name="status-bot" -c user.email="status-bot@users.noreply.github.com" \
+              commit -qm "status $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gh-pages

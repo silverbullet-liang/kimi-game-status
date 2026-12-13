@@ -1,0 +1,92 @@
+{
+  "host": "kimi-game-rank.de5.net",
+  "zone": "de5.net",
+  "generated_at": "2026-12-13T04:18:04Z",
+  "overall": "warn",
+  "checks": [
+    {
+      "id": "dns",
+      "name": "DNS 解析一致性",
+      "status": "warn",
+      "value": "—",
+      "detail": "只有 1 个解析器可达，无法交叉比对",
+      "meta": {
+        "resolvers": {
+          "alidns": [
+            "104.21.72.151",
+            "172.67.186.68"
+          ],
+          "cloudflare": [],
+          "google": []
+        },
+        "ad": {
+          "alidns": false,
+          "cloudflare": null,
+          "google": null
+        }
+      }
+    },
+    {
+      "id": "dnssec",
+      "name": "DNSSEC",
+      "status": "warn",
+      "value": "父域已签名，子域未签名",
+      "detail": "子域委派缺少 DS（当前 DNS 服务商不支持 DS 记录），这段解析只能靠多解析器比对发现异常",
+      "meta": {
+        "parent_ds": [
+          "32061 13 2 4ee7ec61bdd3d2d674f1512b8aa8c4ac5f826b0ddfcd49d0ae3504bda276626a"
+        ],
+        "sub_ds": [],
+        "keytag_match": true,
+        "ad": false
+      }
+    },
+    {
+      "id": "cert",
+      "name": "HTTPS 证书",
+      "status": "ok",
+      "value": "剩余 65 天",
+      "detail": "Let's Encrypt · 到期 2027-02-16",
+      "meta": {
+        "not_after": "2027-02-16T11:05:51+00:00",
+        "days_left": 65,
+        "issuer": "Let's Encrypt"
+      }
+    },
+    {
+      "id": "domain",
+      "name": "域名有效期",
+      "status": "ok",
+      "value": "剩余 717 天",
+      "detail": "Spaceship, Inc. · 到期 2028-11-29 · 已锁定转出",
+      "meta": {
+        "expires_at": "2028-11-29T05:08:08Z",
+        "days_left": 717,
+        "registrar": "Spaceship, Inc.",
+        "locked": true
+      }
+    },
+    {
+      "id": "headers",
+      "name": "HTTPS 强制与头部",
+      "status": "ok",
+      "value": "HTTP→HTTPS、HSTS、CAA 25 条",
+      "detail": "HTTP 自动跳转、HSTS 与 CAA 均已配置",
+      "meta": {
+        "http_status": 301,
+        "hsts": "max-age=15552000",
+        "caa": [
+          "0 issue \"godaddy.com\"",
+          "0 issue \"globalsign.com\"",
+          "0 issue \"entrust.net\"",
+          "0 issue \"digicert.com; cansignhttpexchanges=yes\"",
+          "0 issue \"comodoca.com\"",
+          "0 issue \"certum.pl\"",
+          "0 issue \"buypass.com\"",
+          "0 issue \"amazontrust.com\""
+        ],
+        "forced": true
+      }
+    }
+  ]
+}
