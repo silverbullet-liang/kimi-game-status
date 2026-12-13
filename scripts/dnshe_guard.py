@@ -107,6 +107,7 @@ def main():
             break
         with open(OUT, "w", encoding="utf-8") as f:
             json.dump(st, f, ensure_ascii=False, indent=2)
+        # 页面是静态外壳 + 实时 fetch status.json，这里只改数据即可
     except Exception as e:  # noqa: BLE001
         print("status.json 更新失败:", e)
     print(note)
