@@ -273,81 +273,110 @@ def check_https():
             "meta": {"http_status": st, "hsts": hsts, "caa": caa[:8], "forced": forced}}
 
 
-def render_html(status):
-    order = {"fail": 0, "warn": 1, "ok": 2}
-    checks = sorted(status["checks"], key=lambda c: order.get(c["status"], 3))
-    checks = checks + [{
-        "id": "watch",
-        "name": "巡检与告警",
-        "status": "ok",
-        "value": "每 6 小时",
-        "detail": "GitHub Actions 定时执行；异常在仓库与本站标红，不依赖邮件",
-    }]
-    labels = {"ok": "正常", "warn": "注意", "fail": "异常"}
-    cards = []
-    for c in checks:
-        lines = [x for x in str(c.get("detail", "")).split("；") if x]
-        detail_html = "".join(f'<p class="detail">{x}</p>' for x in lines)
-        cards.append(f"""
-      <article class="card {c['status']}">
-        <header><span class="dot"></span><h2>{c['name']}</h2><span class="pill">{labels.get(c['status'], '')}</span></header>
-        <p class="value">{c['value']}</p>
-        {detail_html}
-      </article>""")
-    gen = status["generated_at"].replace("T", " ").replace("Z", " UTC")
-    n_ok = sum(1 for c in status["checks"] if c["status"] == "ok")
-    n_warn = sum(1 for c in status["checks"] if c["status"] == "warn")
-    n_fail = sum(1 for c in status["checks"] if c["status"] == "fail")
-    overall_text = {"ok": "全部正常", "warn": "部分需要关注", "fail": "存在异常"}.get(status["overall"], "")
-    return f"""<!DOCTYPE html>
+def render_html():
+    """静态外壳：数据由页面实时 fetch status.json 渲染，避免 HTML 与 JSON 不一致。"""
+    return """<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>站点安全状态 · {HOST}</title>
+<title>站点安全状态 · kimi-game-rank.de5.net</title>
 <style>
-:root{{--bg:#f7f8fa;--card:#fff;--text:#101418;--muted:#667085;--line:#e6e9ef;--ok:#12805c;--warn:#b25e09;--fail:#b42318}}
-@media (prefers-color-scheme:dark){{:root{{--bg:#0d1117;--card:#151b23;--text:#e8eef6;--muted:#93a1b3;--line:#232c38;--ok:#3ddc97;--warn:#f5a524;--fail:#ff6b6b}}}}
-*{{box-sizing:border-box}}
-body{{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}}
-.wrap{{max-width:1040px;margin:0 auto;padding:40px 20px 64px}}
-h1{{font-size:22px;margin:0 0 6px;letter-spacing:-.01em}}
-.sub{{color:var(--muted);font-size:13px;margin:0 0 28px}}
-.banner{{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);margin:0 0 18px}}
-.banner strong{{font-size:15px}}
-.banner span{{color:var(--muted);font-size:13px}}
-.banner.ok strong{{color:var(--ok)}} .banner.warn strong{{color:var(--warn)}} .banner.fail strong{{color:var(--fail)}}
-.grid{{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}}
-.card{{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}}
-.card header{{display:flex;align-items:center;gap:8px;margin-bottom:10px}}
-.card h2{{font-size:14px;margin:0;font-weight:600;color:var(--muted);flex:1}}
-.dot{{width:8px;height:8px;border-radius:50%;flex:0 0 auto}}
-.card.ok .dot{{background:var(--ok)}} .card.warn .dot{{background:var(--warn)}} .card.fail .dot{{background:var(--fail)}}
-.pill{{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}}
-.card.ok .pill{{color:var(--ok)}} .card.warn .pill{{color:var(--warn)}} .card.fail .pill{{color:var(--fail)}}
-.value{{font-size:24px;font-weight:650;margin:0 0 6px;letter-spacing:-.02em}}
-.detail{{margin:0;color:var(--muted);font-size:13px;line-height:1.6;text-wrap:balance}}
-.detail + .detail{{margin-top:2px}}
-footer{{margin-top:28px;color:var(--muted);font-size:12px}}
-a{{color:inherit}}
+:root{--bg:#f7f8fa;--card:#fff;--text:#101418;--muted:#667085;--line:#e6e9ef;--ok:#12805c;--warn:#b25e09;--fail:#b42318}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#151b23;--text:#e8eef6;--muted:#93a1b3;--line:#232c38;--ok:#3ddc97;--warn:#f5a524;--fail:#ff6b6b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:40px 20px 64px}
+h1{font-size:22px;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+.banner{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);margin:0 0 18px}
+.banner strong{font-size:15px}
+.banner span{color:var(--muted);font-size:13px}
+.banner.ok strong{color:var(--ok)}.banner.warn strong{color:var(--warn)}.banner.fail strong{color:var(--fail)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
+.card header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.card h2{font-size:14px;margin:0;font-weight:600;color:var(--muted);flex:1}
+.dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.card.ok .dot{background:var(--ok)}.card.warn .dot{background:var(--warn)}.card.fail .dot{background:var(--fail)}
+.pill{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.card.ok .pill{color:var(--ok)}.card.warn .pill{color:var(--warn)}.card.fail .pill{color:var(--fail)}
+.value{font-size:24px;font-weight:650;margin:0 0 6px;letter-spacing:-.02em}
+.detail{margin:0;color:var(--muted);font-size:13px;line-height:1.6;text-wrap:balance}
+.detail+.detail{margin-top:2px}
+.skel{height:96px;border-radius:14px;border:1px solid var(--line);background:var(--card);opacity:.55}
+.err{padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--muted);font-size:13px}
+.err button{margin-left:8px;border:1px solid var(--line);background:transparent;color:inherit;border-radius:8px;padding:4px 10px;font:inherit;cursor:pointer}
+footer{margin-top:28px;color:var(--muted);font-size:12px}
+a{color:inherit}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>站点安全状态</h1>
-  <p class="sub">{HOST} · 最近检查 {gen}</p>
-  <div class="banner {status['overall']}">
-    <strong>{overall_text}</strong>
-    <span>{n_ok} 项正常 · {n_warn} 项注意 · {n_fail} 项异常</span>
-  </div>
-  <section class="grid">{''.join(cards)}
+  <p class="sub" id="sub">kimi-game-rank.de5.net · 正在读取最新结果…</p>
+  <div id="banner" class="banner"><strong>读取中</strong><span></span></div>
+  <section class="grid" id="grid">
+    <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+    <div class="skel"></div><div class="skel"></div><div class="skel"></div>
   </section>
   <footer>
     巡检覆盖：DNS 解析一致性、DNSSEC、HTTPS 证书有效期、域名有效期、HTTPS 强制与 HSTS/CAA。<br>
     数据由 GitHub Actions 生成，源码与历史见 <a href="https://github.com/silverbullet-liang/kimi-game-status">kimi-game-status</a>。
   </footer>
 </div>
+<script>
+(function(){
+  var ORDER={fail:0,warn:1,ok:2}, LABEL={ok:'正常',warn:'注意',fail:'异常'};
+  var OVERALL={ok:'全部正常',warn:'部分需要关注',fail:'存在异常'};
+  var extra=[{id:'watch',name:'巡检与告警',status:'ok',value:'每 6 小时',detail:'GitHub Actions 定时执行；异常在仓库与本站标红，不依赖邮件'}];
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+  function card(c){
+    var a=el('article','card '+(c.status||''));
+    var h=el('header');
+    h.appendChild(el('span','dot'));
+    h.appendChild(el('h2',null,c.name||''));
+    h.appendChild(el('span','pill',LABEL[c.status]||''));
+    a.appendChild(h);
+    a.appendChild(el('p','value',c.value||'—'));
+    var lines=String(c.detail||'').split('；').filter(Boolean);
+    lines.forEach(function(t){a.appendChild(el('p','detail',t));});
+    return a;
+  }
+  function render(d){
+    var checks=(d.checks||[]).slice().sort(function(x,y){return (ORDER[x.status]||3)-(ORDER[y.status]||3);});
+    checks=checks.concat(extra);
+    var ok=0,warn=0,fail=0;
+    (d.checks||[]).forEach(function(c){if(c.status==='ok')ok++;else if(c.status==='warn')warn++;else if(c.status==='fail')fail++;});
+    var b=document.getElementById('banner');
+    b.className='banner '+(d.overall||'');
+    b.innerHTML='';
+    b.appendChild(el('strong',null,OVERALL[d.overall]||''));
+    b.appendChild(el('span',null,ok+' 项正常 · '+warn+' 项注意 · '+fail+' 项异常'));
+    var g=document.getElementById('grid'); g.innerHTML='';
+    checks.forEach(function(c){g.appendChild(card(c));});
+    var gen=String(d.generated_at||'').replace('T',' ').replace('Z',' UTC');
+    document.getElementById('sub').textContent=(d.host||'')+' · 最近检查 '+gen+' · 每 6 小时巡检一次';
+  }
+  function fail(msg){
+    var g=document.getElementById('grid'); g.innerHTML='';
+    var box=el('div','err',msg+' ');
+    var btn=el('button',null,'重试');
+    btn.onclick=load; box.appendChild(btn);
+    g.appendChild(box);
+  }
+  function load(){
+    fetch('status.json?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+      .then(render)
+      .catch(function(e){fail('暂时读不到巡检结果（'+e.message+'）。');});
+  }
+  load();
+  setInterval(load, 5*60*1000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)load();});
+})();
+</script>
 </body>
 </html>
 """
@@ -372,7 +401,7 @@ def main():
     with open(os.path.join(OUT_DIR, "status.json"), "w", encoding="utf-8") as f:
         json.dump(status, f, ensure_ascii=False, indent=2)
     with open(os.path.join(OUT_DIR, "index.html"), "w", encoding="utf-8") as f:
-        f.write(render_html(status))
+        f.write(render_html())
     print(json.dumps({c["id"]: c["status"] for c in checks}, ensure_ascii=False), "overall:", overall)
     return 0 if overall != "fail" else 1
 
