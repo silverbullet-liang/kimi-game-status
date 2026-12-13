@@ -276,6 +276,13 @@ def check_https():
 def render_html(status):
     order = {"fail": 0, "warn": 1, "ok": 2}
     checks = sorted(status["checks"], key=lambda c: order.get(c["status"], 3))
+    checks = checks + [{
+        "id": "watch",
+        "name": "巡检与告警",
+        "status": "ok",
+        "value": "每 6 小时",
+        "detail": "GitHub Actions 定时执行；异常在仓库与本站标红，不依赖邮件",
+    }]
     labels = {"ok": "正常", "warn": "注意", "fail": "异常"}
     cards = []
     for c in checks:
@@ -286,6 +293,10 @@ def render_html(status):
         <p class="detail">{c['detail']}</p>
       </article>""")
     gen = status["generated_at"].replace("T", " ").replace("Z", " UTC")
+    n_ok = sum(1 for c in status["checks"] if c["status"] == "ok")
+    n_warn = sum(1 for c in status["checks"] if c["status"] == "warn")
+    n_fail = sum(1 for c in status["checks"] if c["status"] == "fail")
+    overall_text = {"ok": "全部正常", "warn": "部分需要关注", "fail": "存在异常"}.get(status["overall"], "")
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -301,6 +312,10 @@ body{{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 -apple-syste
 .wrap{{max-width:1040px;margin:0 auto;padding:40px 20px 64px}}
 h1{{font-size:22px;margin:0 0 6px;letter-spacing:-.01em}}
 .sub{{color:var(--muted);font-size:13px;margin:0 0 28px}}
+.banner{{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);margin:0 0 18px}}
+.banner strong{{font-size:15px}}
+.banner span{{color:var(--muted);font-size:13px}}
+.banner.ok strong{{color:var(--ok)}} .banner.warn strong{{color:var(--warn)}} .banner.fail strong{{color:var(--fail)}}
 .grid{{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}}
 .card{{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}}
 .card header{{display:flex;align-items:center;gap:8px;margin-bottom:10px}}
@@ -318,7 +333,11 @@ a{{color:inherit}}
 <body>
 <div class="wrap">
   <h1>站点安全状态</h1>
-  <p class="sub">{HOST} · 最近检查 {gen} · 每 6 小时自动巡检一次</p>
+  <p class="sub">{HOST} · 最近检查 {gen}</p>
+  <div class="banner {status['overall']}">
+    <strong>{overall_text}</strong>
+    <span>{n_ok} 项正常 · {n_warn} 项注意 · {n_fail} 项异常</span>
+  </div>
   <section class="grid">{''.join(cards)}
   </section>
   <footer>
