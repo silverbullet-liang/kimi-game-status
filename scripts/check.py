@@ -138,7 +138,7 @@ def check_dnssec():
     elif parent_signed and not sub_signed:
         st = "warn"
         val = "父域已签名，子域未签名"
-        det = "子域委派缺少 DS；这段解析只能靠多解析器比对发现异常（DNS 服务商不支持 DS 记录）"
+        det = "子域委派缺少 DS；靠多解析器比对兜底"
     elif not parent_signed:
         st, val, det = "fail", "未启用", "父域没有可验证的 DS/DNSKEY 链，无法防御 DNS 劫持与污染"
     else:
@@ -265,10 +265,10 @@ def check_https():
         issues.append("缺少 CAA")
     st_ = "ok" if not issues else ("warn" if len(issues) == 1 else "fail")
     return {"id": "headers", "name": "HTTPS 强制与头部", "status": st_,
-            "value": "、".join(x for x in [
-                "HTTP→HTTPS" if forced else "",
+            "value": " · ".join(x for x in [
+                "跳转" if forced else "",
                 "HSTS" if hsts else "",
-                f"CAA {len(caa)} 条" if caa else ""] if x) or "—",
+                f"CAA {len(caa)}" if caa else ""] if x) or "—",
             "detail": "；".join(issues) if issues else "HTTP 自动跳转、HSTS 与 CAA 均已配置",
             "meta": {"http_status": st, "hsts": hsts, "caa": caa[:8], "forced": forced}}
 
