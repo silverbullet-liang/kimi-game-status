@@ -83,14 +83,28 @@ def main():
         with open(OUT, encoding="utf-8") as f:
             st = json.load(f)
         for c in st.get("checks", []):
-            if c.get("id") == "domain":
-                c.setdefault("meta", {})["dnshe"] = {
-                    "expires_at": row.get("expires_at"),
-                    "never_expires": bool(int(row.get("never_expires") or 0)),
-                    "renewed": renewed,
-                }
-                c["detail"] = (c.get("detail") or "") + " · " + note
-                break
+            if c.get("id") != "domain":
+                continue
+            meta = c.setdefault("meta", {})
+            meta["dnshe"] = {
+                "expires_at": row.get("expires_at"),
+                "never_expires": bool(int(row.get("never_expires") or 0)),
+                "renewed": renewed,
+            }
+            # 子域由 DNSHE 管理，到期更早时以它为准（这才是实际会失效的那一天）
+            left = None if meta["dnshe"]["never_expires"] else days_left(row.get("expires_at"))
+            cur = meta.get("days_left")
+            if left is not None and (cur is None or left < cur):
+                meta["days_left"] = left
+                c["value"] = f"剩余 {left} 天"
+                c["status"] = "fail" if left <= 14 else ("warn" if left <= 60 else "ok")
+                lines = [x for x in (c.get("detail") or "").split("；") if x]
+                keep = [x for x in lines if "DNSHE" not in x]
+                c["detail"] = "；".join(keep + [f"DNSHE 子域到期 {str(row.get('expires_at'))[:10]}"])
+            elif meta["dnshe"]["never_expires"]:
+                c["value"] = "永久"
+                c["status"] = "ok"
+            break
         with open(OUT, "w", encoding="utf-8") as f:
             json.dump(st, f, ensure_ascii=False, indent=2)
     except Exception as e:  # noqa: BLE001
