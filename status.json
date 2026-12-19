@@ -1,0 +1,103 @@
+{
+  "host": "kimi-game-rank.de5.net",
+  "zone": "de5.net",
+  "generated_at": "2026-12-19T16:37:07Z",
+  "overall": "warn",
+  "checks": [
+    {
+      "id": "dns",
+      "name": "DNS 解析一致性",
+      "status": "ok",
+      "value": "104.21.72.151, 172.67.186.68",
+      "detail": "3 个解析器结果一致",
+      "meta": {
+        "resolvers": {
+          "alidns": [
+            "104.21.72.151",
+            "172.67.186.68"
+          ],
+          "cloudflare": [
+            "104.21.72.151",
+            "172.67.186.68"
+          ],
+          "google": [
+            "104.21.72.151",
+            "172.67.186.68"
+          ]
+        },
+        "ad": {
+          "alidns": false,
+          "cloudflare": false,
+          "google": false
+        }
+      }
+    },
+    {
+      "id": "dnssec",
+      "name": "DNSSEC",
+      "status": "warn",
+      "value": "父域已签名，子域未签名",
+      "detail": "子域委派缺少 DS；靠多解析器比对兜底",
+      "meta": {
+        "parent_ds": [
+          "32061 13 2 4ee7ec61bdd3d2d674f1512b8aa8c4ac5f826b0ddfcd49d0ae3504bda276626a"
+        ],
+        "sub_ds": [],
+        "keytag_match": true,
+        "ad": false
+      }
+    },
+    {
+      "id": "cert",
+      "name": "HTTPS 证书",
+      "status": "ok",
+      "value": "剩余 58 天",
+      "detail": "Let's Encrypt · 到期 2027-02-16",
+      "meta": {
+        "not_after": "2027-02-16T11:05:51+00:00",
+        "days_left": 58,
+        "issuer": "Let's Encrypt"
+      }
+    },
+    {
+      "id": "domain",
+      "name": "域名有效期",
+      "status": "ok",
+      "value": "剩余 333 天",
+      "detail": "Spaceship, Inc. · 到期 2028-11-29；转出锁已开启；DNSHE 子域到期 2027-11-17",
+      "meta": {
+        "expires_at": "2028-11-29T05:08:08Z",
+        "days_left": 333,
+        "registrar": "Spaceship, Inc.",
+        "locked": true,
+        "dnshe": {
+          "expires_at": "2027-11-17 21:14:52",
+          "never_expires": false,
+          "renewed": false
+        }
+      }
+    },
+    {
+      "id": "headers",
+      "name": "HTTPS 强制与头部",
+      "status": "warn",
+      "value": "HSTS · CAA 25",
+      "detail": "HTTP 未强制跳转 HTTPS",
+      "meta": {
+        "http_status": 403,
+        "hsts": "max-age=15552000",
+        "caa": [
+          "0 issue \"amazontrust.com\"",
+          "0 issue \"amazon.com\"",
+          "0 issuewild \"ssl.com\"",
+          "0 issuewild \"pki.goog; cansignhttpexchanges=yes\"",
+          "0 issuewild \"letsencrypt.org\"",
+          "0 issuewild \"digicert.com; cansignhttpexchanges=yes\"",
+          "0 issuewild \"comodoca.com\"",
+          "0 issue \"usertrust.com\""
+        ],
+        "forced": false
+      }
+    }
+  ]
+}
